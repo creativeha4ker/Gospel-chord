@@ -27,6 +27,9 @@ interface SongArrangementViewProps {
   onPlaySection: (sectionKey: string, chords: string[], bpm: number) => void;
   onStopPlayback: () => void;
   onPlaySingleChord: (token: string) => void;
+  midiConnected?: boolean;
+  onConnectMidi?: () => void;
+  onDisconnectMidi?: () => void;
   isPrintMode?: boolean;
 }
 
@@ -43,6 +46,9 @@ export const SongArrangementView: React.FC<SongArrangementViewProps> = ({
   onPlaySection,
   onStopPlayback,
   onPlaySingleChord,
+  midiConnected = false,
+  onConnectMidi,
+  onDisconnectMidi,
   isPrintMode = false,
 }) => {
   const [showPlaylistMenu, setShowPlaylistMenu] = useState(false);
@@ -199,10 +205,22 @@ export const SongArrangementView: React.FC<SongArrangementViewProps> = ({
               Nashville Number System Chord Chart
             </h3>
           </div>
-          <p className="text-xs text-[var(--gc-text-muted)] max-w-md">
-            Click any chord symbol to audition its Gospel voicing in {practiceKeyLabel}, or press
-            Play Section for live sequence playback.
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs text-[var(--gc-text-muted)] max-w-md">
+              Click any chord symbol to audition its Gospel voicing in {practiceKeyLabel}, or press
+              Play Section for live sequence playback.
+            </p>
+            {!isPrintMode && onConnectMidi && (
+              <button
+                type="button"
+                onClick={midiConnected ? onDisconnectMidi : onConnectMidi}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-md text-xs font-semibold border border-[var(--gc-border-strong)] bg-[var(--gc-surface)] text-[var(--gc-text)] hover:border-[var(--gc-accent)]"
+              >
+                <span className={midiConnected ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-[var(--gc-text-muted)]'} />
+                {midiConnected ? 'Disconnect MIDI' : 'Connect MIDI Output'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4">
