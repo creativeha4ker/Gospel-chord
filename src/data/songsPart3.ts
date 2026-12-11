@@ -1040,6 +1040,33 @@ const SPECIAL_SONGS: Record<number, SpecialSong> = {
   30:{title:'Peace in the Storm',ha:'Salama Cikin Guguwa',progression:['1','6m','4','5'],preProgression:['2m','4','1','5'],bridgeProgression:['4','1','5','6m'],verse:['The waves are loud, but You are near','Taguwar ruwa ta yi ƙara, amma Kana kusa','Your quiet word removes my fear','Maganarka mai natsuwa tana kore tsoro'],pre:['I fix my eyes upon Your face','Na kafa idanuna a kan fuskarka'],chorus:['Peace in the storm, hope in the night','Salama cikin guguwa, bege cikin dare','You hold my heart and guide my life','Kana riƙe zuciyata, Kana jagorantar rayuwata'],bridge:['Though winds may roar, I will stand','Ko iska ta yi ƙara, zan tsaya','My life is safe within Your hand','Rayuwata tana cikin amincin hannunka'],solfa:['| d . r : m . s | l . s : m . r |','| f . m : r . d | r . m : s . - |','| s . l : d’ . l | s . m : r . d |','| f . m : r . d | d . r : d . - ||']},
 };
 
+const SOLFA_DEGREES = ['d','r','m','f','s','l','t'];
+function degreeToken(token:string): number {
+  const match = token.match(/[1-7]/);
+  return match ? Number(match[0]) - 1 : 0;
+}
+function solfaAt(degree:number, octave:'low'|'mid'|'high'='mid'):string {
+  const index=((degree%7)+7)%7;
+  const note=SOLFA_DEGREES[index];
+  return octave==='low' ? note+',' : octave==='high' ? note+"'" : note;
+}
+function buildSatb(chords:string[]) {
+  const voices = chords.map(token => {
+    const root=degreeToken(token);
+    return {soprano:solfaAt(root+4,'high'),alto:solfaAt(root+2),tenor:solfaAt(root),bass:solfaAt(root,'low')};
+  });
+  const render=(voice:'soprano'|'alto'|'tenor'|'bass') => {
+    const bars:string[]=[];
+    voices.forEach((v,index) => {
+      const slot=index%4;
+      if(slot===0) bars.push('|');
+      bars[bars.length-1]+=' '+v[voice]+(slot%2===0?' .':' :');
+      if(slot===3) bars[bars.length-1]+=' |';
+    });
+    return bars.join(' ');
+  };
+  return {sectionTitle:'Chorus SATB · chord-tone guide',rhythmAndBars:'One chord per beat-group: '+chords.join(' | ')+'. Sustain each chord for the band’s stated bar count.',soprano:render('soprano'),alto:render('alto'),tenor:render('tenor'),bass:render('bass')};
+}
 function makeSong(seed: SongSeed): SongArrangement {
   const special = SPECIAL_SONGS[seed.id];
   const p = special?.progression ?? progressionSets[(seed.id-11)%progressionSets.length];
@@ -1104,14 +1131,7 @@ function makeSong(seed: SongSeed): SongArrangement {
         { phraseLabel:'Chorus L1', barSolfa:special?.solfa[2] ?? solfa[2], lyrics:seed.en },
         { phraseLabel:'Chorus L2', barSolfa:special?.solfa[3] ?? solfa[3], lyrics:seed.ha }
       ],
-      satb: {
-        sectionTitle:'Chorus SATB Choir Guide',
-        rhythmAndBars:` ${p.slice(0,4).join(' | ')} `,
-        soprano:"| d' . t : l . s | d' . l : s . - |",
-        alto:'| m . s : f . m | f . m : d . - |',
-        tenor:"| s . d' : d' . t | l . s : m . - |",
-        bass:'| d . - : f, . - | r . - : s, . - ||'
-      }
+      satb: buildSatb(chorusProgression)
     },
     keyboard: {
       leftHand: {
@@ -1132,7 +1152,7 @@ function makeSong(seed: SongSeed): SongArrangement {
       bass:{movement:`Anchor the roots of ${chorusProgression.join('–')}; use fifths and scale-wise approach notes into each change.`,rhythmicPattern:isMakossa?'Use a rolling two-bar ostinato with syncopated pickups; lock the kick and leave space for the lead.':isPraise?'Drive the tonic and dominant with anticipations into each chorus chord; lock tightly with kick and conga.':'Use sustained roots in the verse, then add measured passing notes into each chorus change.',nnsLine:`| ${chorusProgression.join('  ')} |`},
       guitar:{styleTechnique:isMakossa?'Bright, clean Makossa guitar: interlocking arpeggiated motifs, clipped offbeat chords, and short answering licks.':isPraise?'Energetic African praise guitar: tight offbeat chops, repeated rhythmic cells, and short pentatonic fills.':'Clean worship guitar: open chord voicings, volume swells, and restrained melodic responses.',rhythmChords:'Play light chord stabs on offbeats; avoid competing with the keyboard.',leadFills:`Answer the singer with short ${seed.style} pentatonic phrases; target chord tones from ${chorusProgression.join('–')}.`},
       drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter}. ${grooveDescription}`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar:16,patternSteps:{kick:[0,8],snare:[4,12],hiHat:[0,2,4,6,8,10,12,14],conga:[0,6,10]}},
-      choir:{satbBalance:'Begin in unison, then open into four-part harmony on the chorus.',chordToneAssignments:'Soprano carries the melody; alto takes the third; tenor supports fifths and sevenths; bass anchors roots.',callAndResponse:`Lead: "${seed.en}!" Choir: "${seed.ha}!"`,choirEnding:'Repeat the final hook twice, sustain the tonic, and release together.'}
+      choir:{satbBalance:'Begin in unison, then open into four-part harmony on the chorus.',chordToneAssignments:`Soprano sings the fifth above each chord root; alto sings the diatonic third; tenor supports the root in middle register; bass anchors the root one octave lower. Chord sequence: ${chorusProgression.join('–')}.`,callAndResponse:`Lead: "${special?.chorus[0] ?? seed.en}!" Choir: "${special?.chorus[1] ?? seed.ha}!"`,choirEnding:`Repeat “${special?.chorus[0] ?? seed.en}” twice; move together through ${endingProgression.join('–')}, sustain 1, and release all four parts together.`}
     }
   };
 }
