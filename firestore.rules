@@ -1,0 +1,473 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'geecreative246@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidShortString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoUrl', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        isValidShortString(data.displayName, 1, 100) &&
+        (!('photoUrl' in data) || isValidOptionalString(data.photoUrl, 500)) &&
+        data.role in ['member', 'editor', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        isValidShortString(data.email, 3, 200) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll(['ownerId', 'themeId', 'mode', 'accentColor', 'fontSize', 'fontFamily', 'practiceKey', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'ownerId', 'themeId', 'mode', 'accentColor', 'fontSize', 'fontFamily',
+          'practiceKey', 'recentThemes', 'favoriteSongIds', 'recentSongIds',
+          'recentChords', 'completedLessonIds', 'bookmarkedChapters', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.themeId in ['classic-light', 'dark-studio', 'gospel-green', 'ethiopian-gold', 'royal-purple', 'ocean-blue', 'amoled-black'] &&
+        data.mode in ['light', 'dark'] &&
+        isValidShortString(data.accentColor, 4, 20) &&
+        data.fontSize in ['sm', 'md', 'lg', 'xl'] &&
+        data.fontFamily in ['editorial', 'modern', 'classic'] &&
+        isValidShortString(data.practiceKey, 1, 30) &&
+        (!('recentThemes' in data) || isValidBoundedStringList(data.recentThemes, 10)) &&
+        (!('favoriteSongIds' in data) || isValidBoundedStringList(data.favoriteSongIds, 200)) &&
+        (!('recentSongIds' in data) || isValidBoundedStringList(data.recentSongIds, 30)) &&
+        (!('recentChords' in data) || isValidBoundedStringList(data.recentChords, 30)) &&
+        (!('completedLessonIds' in data) || isValidBoundedStringList(data.completedLessonIds, 100)) &&
+        (!('bookmarkedChapters' in data) || isValidBoundedStringList(data.bookmarkedChapters, 100)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlaylist(data, userId, playlistId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'songKeys', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'name', 'description', 'songKeys', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == playlistId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        isValidShortString(data.name, 1, 100) &&
+        (!('description' in data) || isValidOptionalString(data.description, 300)) &&
+        isValidBoundedStringList(data.songKeys, 100) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data, userId, sessionId) {
+      return data.keys().hasAll(['id', 'ownerId', 'songTitle', 'practiceKey', 'bpm', 'durationMinutes', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'songTitle', 'practiceKey', 'bpm', 'durationMinutes', 'notes', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.id == sessionId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        isValidShortString(data.songTitle, 1, 140) &&
+        isValidShortString(data.practiceKey, 1, 30) &&
+        data.bpm is number && data.bpm >= 30 && data.bpm <= 240 &&
+        data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
+        (!('notes' in data) || isValidOptionalString(data.notes, 600)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == uid &&
+        isValidShortString(data.grantedBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSong(data, songId) {
+      return data.keys().hasAll([
+          'id', 'title', 'artistOrTradition', 'libraryCategory', 'style',
+          'practiceKey', 'bpm', 'timeSignature', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'artistOrTradition', 'libraryCategory', 'style',
+          'practiceKey', 'originalKeyStatus', 'bpm', 'timeSignature', 'feelNote',
+          'attributionNote', 'audioReferenceUrl', 'published', 'authorUid',
+          'lyricsText', 'chordSheetText', 'solfaText', 'bandNotesText', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == songId &&
+        isValidShortString(data.title, 1, 140) &&
+        isValidShortString(data.artistOrTradition, 1, 200) &&
+        isValidShortString(data.libraryCategory, 1, 80) &&
+        isValidShortString(data.style, 1, 80) &&
+        isValidShortString(data.practiceKey, 1, 40) &&
+        (!('originalKeyStatus' in data) || isValidOptionalString(data.originalKeyStatus, 200)) &&
+        data.bpm is number && data.bpm >= 30 && data.bpm <= 240 &&
+        isValidShortString(data.timeSignature, 1, 16) &&
+        (!('feelNote' in data) || isValidOptionalString(data.feelNote, 500)) &&
+        (!('attributionNote' in data) || isValidOptionalString(data.attributionNote, 1000)) &&
+        (!('audioReferenceUrl' in data) || isValidOptionalString(data.audioReferenceUrl, 500)) &&
+        data.published is bool &&
+        isValidId(data.authorUid) &&
+        (!('lyricsText' in data) || isValidOptionalString(data.lyricsText, 8000)) &&
+        (!('chordSheetText' in data) || isValidOptionalString(data.chordSheetText, 6000)) &&
+        (!('solfaText' in data) || isValidOptionalString(data.solfaText, 4000)) &&
+        (!('bandNotesText' in data) || isValidOptionalString(data.bandNotesText, 4000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProgression(data, progressionId) {
+      return data.keys().hasAll([
+          'id', 'category', 'title', 'nnsChart', 'playbackChords',
+          'suggestedBpm', 'timeSignature', 'usageGuide', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'title', 'nnsChart', 'playbackChords',
+          'suggestedBpm', 'timeSignature', 'usageGuide', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == progressionId &&
+        isValidShortString(data.category, 1, 80) &&
+        isValidShortString(data.title, 1, 120) &&
+        isValidShortString(data.nnsChart, 1, 300) &&
+        isValidBoundedStringList(data.playbackChords, 32) &&
+        data.playbackChords.size() >= 1 &&
+        data.suggestedBpm is number && data.suggestedBpm >= 30 && data.suggestedBpm <= 240 &&
+        isValidShortString(data.timeSignature, 1, 16) &&
+        isValidShortString(data.usageGuide, 1, 600) &&
+        data.published is bool &&
+        isValidId(data.authorUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLearningMaterial(data, materialId) {
+      return data.keys().hasAll([
+          'id', 'category', 'title', 'level', 'summary', 'lessonContent',
+          'practiceChords', 'durationMinutes', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'title', 'level', 'summary', 'lessonContent',
+          'practiceChords', 'solfaExample', 'durationMinutes', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == materialId &&
+        isValidShortString(data.category, 1, 80) &&
+        isValidShortString(data.title, 1, 140) &&
+        data.level in ['Beginner', 'Intermediate', 'Advanced'] &&
+        isValidShortString(data.summary, 1, 400) &&
+        isValidShortString(data.lessonContent, 1, 8000) &&
+        isValidBoundedStringList(data.practiceChords, 16) &&
+        (!('solfaExample' in data) || isValidOptionalString(data.solfaExample, 400)) &&
+        data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 300 &&
+        data.published is bool &&
+        isValidId(data.authorUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomBook(data, bookId) {
+      return data.keys().hasAll([
+          'id', 'bookType', 'title', 'authorName', 'chapters', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'bookType', 'title', 'subtitle', 'authorName', 'chapters', 'published', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == bookId &&
+        isValidShortString(data.bookType, 1, 80) &&
+        isValidShortString(data.title, 1, 140) &&
+        (!('subtitle' in data) || isValidOptionalString(data.subtitle, 240)) &&
+        isValidShortString(data.authorName, 1, 100) &&
+        data.chapters is list && data.chapters.size() >= 1 && data.chapters.size() <= 30 &&
+        (data.chapters[0] is map) &&
+        data.published is bool &&
+        isValidId(data.authorUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'section', 'name', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'section', 'name', 'description', 'published', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == categoryId &&
+        data.section in ['song', 'progression', 'learning', 'book'] &&
+        isValidShortString(data.name, 1, 80) &&
+        (!('description' in data) || isValidOptionalString(data.description, 300)) &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Connection Check ---
+    match /test/connection {
+      allow get: if isSignedIn() || !isSignedIn();
+      allow write: if false;
+    }
+
+    // --- Admins Collection ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminRecord(incoming(), uid) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // --- Users & Isolated Private/Preference Subcollections ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId) &&
+        isValidUserPublic(incoming(), userId) &&
+        incoming().role == 'member' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() &&
+        isValidUserPublic(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'photoUrl', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(docId) && isVerified() && isOwner(userId) &&
+          isValidUserPrivate(incoming(), userId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId) && isVerified() && isOwner(userId) &&
+          isValidUserPrivate(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+
+      match /preferences/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(docId) && isVerified() && isOwner(userId) &&
+          isValidUserSettings(incoming(), userId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId) && isVerified() && isOwner(userId) &&
+          isValidUserSettings(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      }
+
+      match /playlists/{playlistId} {
+        allow get: if isValidId(userId) && isValidId(playlistId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(playlistId) && isVerified() && isOwner(userId) &&
+          isValidPlaylist(incoming(), userId, playlistId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(playlistId) && isVerified() && isOwner(userId) &&
+          isValidPlaylist(incoming(), userId, playlistId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'songKeys', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(playlistId) && isOwner(userId);
+      }
+
+      match /practiceSessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(sessionId) && isVerified() && isOwner(userId) &&
+          isValidPracticeSession(incoming(), userId, sessionId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+    }
+
+    // --- CMS Songs ---
+    match /songs/{songId} {
+      allow get: if isValidId(songId) && (
+        existing().published == true ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid)
+      );
+      allow list: if existing().published == true ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid);
+      allow create: if isValidId(songId) && isVerified() &&
+        isValidSong(incoming(), songId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || incoming().published == false);
+      allow update: if isValidId(songId) && isVerified() &&
+        isValidSong(incoming(), songId) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().authorUid == request.auth.uid &&
+           incoming().published == existing().published &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'title', 'artistOrTradition', 'libraryCategory', 'style', 'practiceKey',
+             'originalKeyStatus', 'bpm', 'timeSignature', 'feelNote', 'attributionNote',
+             'audioReferenceUrl', 'lyricsText', 'chordSheetText', 'solfaText', 'bandNotesText', 'updatedAt'
+           ]))
+        );
+      allow delete: if isValidId(songId) && isVerified() && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+
+    // --- CMS Progressions ---
+    match /progressions/{progressionId} {
+      allow get: if isValidId(progressionId) && (
+        existing().published == true ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid)
+      );
+      allow list: if existing().published == true ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid);
+      allow create: if isValidId(progressionId) && isVerified() &&
+        isValidProgression(incoming(), progressionId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || incoming().published == false);
+      allow update: if isValidId(progressionId) && isVerified() &&
+        isValidProgression(incoming(), progressionId) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().authorUid == request.auth.uid &&
+           incoming().published == existing().published &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'category', 'title', 'nnsChart', 'playbackChords', 'suggestedBpm', 'timeSignature', 'usageGuide', 'updatedAt'
+           ]))
+        );
+      allow delete: if isValidId(progressionId) && isVerified() && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+
+    // --- Music Learning Center Materials (Admin Managed) ---
+    match /learningMaterials/{materialId} {
+      allow get: if isValidId(materialId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(materialId) && isAdmin() &&
+        isValidLearningMaterial(incoming(), materialId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(materialId) && isAdmin() &&
+        isValidLearningMaterial(incoming(), materialId) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'level', 'summary', 'lessonContent',
+          'practiceChords', 'solfaExample', 'durationMinutes', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(materialId) && isAdmin();
+    }
+
+    // --- Custom Songbooks & Theory Books (Admin Managed) ---
+    match /customBooks/{bookId} {
+      allow get: if isValidId(bookId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(bookId) && isAdmin() &&
+        isValidCustomBook(incoming(), bookId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId) && isAdmin() &&
+        isValidCustomBook(incoming(), bookId) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bookType', 'title', 'subtitle', 'authorName', 'chapters', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookId) && isAdmin();
+    }
+
+    // --- Admin Categories ---
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(categoryId) && isAdmin() &&
+        isValidCategory(incoming(), categoryId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin() &&
+        isValidCategory(incoming(), categoryId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['section', 'name', 'description', 'published', 'updatedAt']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+  }
+}

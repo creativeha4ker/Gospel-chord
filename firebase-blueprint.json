@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Publicly visible non-PII user identity and role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["member", "editor", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII profile record strictly restricted to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Persisted user theme, typography, favorite songs, recent chords, learning progress, and bookmarks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "themeId": { "type": "string", "enum": ["classic-light", "dark-studio", "gospel-green", "ethiopian-gold", "royal-purple", "ocean-blue", "amoled-black"] },
+        "mode": { "type": "string", "enum": ["light", "dark"] },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "fontSize": { "type": "string", "enum": ["sm", "md", "lg", "xl"] },
+        "fontFamily": { "type": "string", "enum": ["editorial", "modern", "classic"] },
+        "practiceKey": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "recentThemes": { "type": "array" },
+        "favoriteSongIds": { "type": "array" },
+        "recentSongIds": { "type": "array" },
+        "recentChords": { "type": "array" },
+        "completedLessonIds": { "type": "array" },
+        "bookmarkedChapters": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "themeId", "mode", "accentColor", "fontSize", "fontFamily", "practiceKey", "updatedAt"]
+    },
+    "UserPlaylist": {
+      "title": "UserPlaylist",
+      "description": "Personal worship setlist / playlist created by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "songKeys": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "songKeys", "createdAt", "updatedAt"]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Saved rehearsal or practice session log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "songTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "practiceKey": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "bpm": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "songTitle", "practiceKey", "bpm", "durationMinutes", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "SongDocument": {
+      "title": "SongDocument",
+      "description": "CMS Gospel song arrangement with NNS chords, Solfa, lyrics, keyboard and band notes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "artistOrTradition": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "libraryCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "style": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "practiceKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "originalKeyStatus": { "type": "string", "maxLength": 200 },
+        "bpm": { "type": "number" },
+        "timeSignature": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "feelNote": { "type": "string", "maxLength": 500 },
+        "attributionNote": { "type": "string", "maxLength": 1000 },
+        "audioReferenceUrl": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lyricsText": { "type": "string", "maxLength": 8000 },
+        "chordSheetText": { "type": "string", "maxLength": 6000 },
+        "solfaText": { "type": "string", "maxLength": 4000 },
+        "bandNotesText": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "artistOrTradition", "libraryCategory", "style", "practiceKey", "bpm", "timeSignature", "published", "authorUid", "createdAt", "updatedAt"]
+    },
+    "ProgressionDocument": {
+      "title": "ProgressionDocument",
+      "description": "CMS Gospel chord progression in Nashville Number System.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nnsChart": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "playbackChords": { "type": "array" },
+        "suggestedBpm": { "type": "number" },
+        "timeSignature": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "usageGuide": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "title", "nnsChart", "playbackChords", "suggestedBpm", "timeSignature", "usageGuide", "published", "authorUid", "createdAt", "updatedAt"]
+    },
+    "LearningMaterial": {
+      "title": "LearningMaterial",
+      "description": "Music Learning Center lesson module.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "lessonContent": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "practiceChords": { "type": "array" },
+        "solfaExample": { "type": "string", "maxLength": 400 },
+        "durationMinutes": { "type": "number" },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "title", "level", "summary", "lessonContent", "practiceChords", "durationMinutes", "published", "authorUid", "createdAt", "updatedAt"]
+    },
+    "CustomBook": {
+      "title": "CustomBook",
+      "description": "Admin-published custom songbook, theory book, chord book, or choir manual.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapters": { "type": "array" },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookType", "title", "authorName", "chapters", "published", "authorUid", "createdAt", "updatedAt"]
+    },
+    "CategoryDefinition": {
+      "title": "CategoryDefinition",
+      "description": "Admin-managed category across songs, progressions, lessons, or books.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "section": { "type": "string", "enum": ["song", "progression", "learning", "book"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "section", "name", "published", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user identity and role state."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII document isolated from public reads."
+    },
+    "/users/{userId}/preferences/{docId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User theme preferences, favorites, recent history, and bookmarks."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/UserPlaylist" },
+      "description": "Personal playlists created by the user."
+    },
+    "/users/{userId}/practiceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Saved practice sessions logged by the user."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator grant documents."
+    },
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/SongDocument" },
+      "description": "CMS Gospel songs with lyrics, NNS chords, Solfa, and band notes."
+    },
+    "/progressions/{progressionId}": {
+      "schema": { "$ref": "#/entities/ProgressionDocument" },
+      "description": "CMS Gospel chord progressions."
+    },
+    "/learningMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/LearningMaterial" },
+      "description": "Music Learning Center lessons and training guides."
+    },
+    "/customBooks/{bookId}": {
+      "schema": { "$ref": "#/entities/CustomBook" },
+      "description": "Custom Gospel songbooks and theory/training books."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryDefinition" },
+      "description": "Admin-managed content categories."
+    }
+  }
+}

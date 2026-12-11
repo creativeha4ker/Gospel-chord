@@ -1,0 +1,6 @@
+{
+  "name": "G-Creative Gospel Songbook & Arranger",
+  "description": "G-CREATIVE / G-BEST SOUND professional gospel music theory book, Nashville Number System arranger, SATB Solfa choir guide, full band charts, and 100-progression gospel library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
