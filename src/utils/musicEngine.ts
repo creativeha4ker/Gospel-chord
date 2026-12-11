@@ -114,10 +114,14 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+type MidiOutputLike = { send: (data: number[], timestamp?: number) => void };
+type MidiAccessLike = { outputs: { values: () => IterableIterator<MidiOutputLike> } };
+
 class GospelAudioEngine {
   private ctx: AudioContext | null = null;
   private activeTimer: number | null = null;
   private isPlaying = false;
+  private midiOutput: MidiOutputLike | null = null;
 
   private ensureContext(): AudioContext {
     if (!this.ctx) {
@@ -130,10 +134,53 @@ class GospelAudioEngine {
     return this.ctx;
   }
 
+  public async connectMidi(): Promise<boolean> {
+    const nav = navigator as Navigator & { requestMIDIAccess?: () => Promise<MidiAccessLike> };
+    if (!nav.requestMIDIAccess) return false;
+    try {
+      const access = await nav.requestMIDIAccess();
+      this.midiOutput = Array.from(access.outputs.values())[0] ?? null;
+      return this.midiOutput !== null;
+    } catch {
+      this.midiOutput = null;
+      return false;
+    }
+  }
+
+  public disconnectMidi(): void {
+    if (this.midiOutput) {
+      try {
+        this.midiOutput.send([0xB0, 123, 0]);
+        this.midiOutput.send([0xB1, 123, 0]);
+      } catch {
+        // The MIDI device may have been unplugged.
+      }
+    }
+    this.midiOutput = null;
+  }
+
+  private sendMidiChord(bassMidi: number, upperMidi: number[], durationSec: number): void {
+    if (!this.midiOutput) return;
+    const timestamp = performance.now();
+    const notes = [
+      { note: bassMidi, channel: 1, velocity: 78 },
+      ...upperMidi.map(note => ({ note, channel: 0, velocity: 88 }))
+    ];
+    notes.forEach(({ note, channel, velocity }) => {
+      try {
+        this.midiOutput?.send([0x90 + channel, note, velocity], timestamp);
+        this.midiOutput?.send([0x80 + channel, note, 0], timestamp + durationSec * 1000);
+      } catch {
+        this.midiOutput = null;
+      }
+    });
+  }
+
   public playChord(token: string, rootSemitone: number, durationSec = 1.1): void {
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
     const { bassMidi, upperMidi } = nnsTokenToMidi(token, rootSemitone);
+    this.sendMidiChord(bassMidi, upperMidi, durationSec);
 
     // Master warm compressor-like gain
     const master = ctx.createGain();
