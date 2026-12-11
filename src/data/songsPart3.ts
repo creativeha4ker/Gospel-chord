@@ -1085,6 +1085,20 @@ function makeSong(seed: SongSeed): SongArrangement {
   const endingProgression = [p[2] ?? p[0], p[3] ?? p[0], '1', '1'];
   const isMakossa = seed.style === 'Ethiopian Makossa' || seed.style === 'Ethiopian Gospel Worship';
   const isPraise = seed.style === 'Nigerian Praise' || seed.style === 'Nigerian Afro Gospel' || seed.style === 'African Highlife Gospel';
+  const stepsPerBar = seed.meter === '6/8' ? 12 : 16;
+  const drumPattern = seed.meter === '6/8'
+    ? {
+        kick: isMakossa ? [0, 6, 9] : [0, 6],
+        snare: isPraise ? [3, 9] : [6],
+        hiHat: [0, 2, 4, 6, 8, 10],
+        conga: isMakossa ? [0, 3, 7, 10] : isPraise ? [2, 5, 8, 11] : [3, 9]
+      }
+    : {
+        kick: isMakossa ? [0, 5, 8, 11, 14] : isPraise ? [0, 6, 8, 14] : [0, 8],
+        snare: isMakossa ? [4, 12] : isPraise ? [4, 12, 15] : [4, 12],
+        hiHat: isMakossa ? [0, 2, 3, 5, 6, 8, 10, 11, 13, 14] : [0, 2, 4, 6, 8, 10, 12, 14],
+        conga: isMakossa ? [0, 3, 6, 10, 13] : isPraise ? [2, 6, 10, 14] : [0, 6, 10]
+      };
   const grooveDescription = isMakossa
     ? 'Ethiopian Makossa pocket: syncopated bass ostinato, bright offbeat guitar, rolling hand percussion, and spacious choir responses.'
     : isPraise
@@ -1135,23 +1149,23 @@ function makeSong(seed: SongSeed): SongArrangement {
     },
     keyboard: {
       leftHand: {
-        bassNotes:'Play scale-degree roots in octaves; use fifths as pickups and keep the low register uncluttered.',
-        octaves:'Double tonic and dominant octaves in the chorus only.',
-        walkingBass:'Walk 1–2–3–5 into the next chord; follow slash-chord bass notes where shown.',
-        chordInversions:'Use close inversions in the right hand and keep common tones between adjacent chords.'
+        bassNotes:`Play the root (1/4/5 etc. as shown by each chord) around C2–C3; use root–fifth movement for ${chorusProgression.join('–')} and avoid dense low chords.`,
+        octaves:'Double the root in octaves at phrase starts; add octave emphasis on the final chorus, not continuously.',
+        walkingBass:isMakossa?'Use a repeating root–fifth–octave pickup cell; add short scale approaches before each chord change.':isPraise?'Use root–fifth–sixth–fifth movement and anticipate the next chord on the final eighth note.':'Hold roots in the verse; use a gentle 1–2–3–5 walk only at the ends of phrases.',
+        chordInversions:'Keep the left hand to single roots or root–fifth shells; voice chord inversions in the right hand and retain common tones.'
       },
       rightHand: {
-        pianoChords:`Verse: outline ${verseProgression.join('–')} with broken triads; chorus: play ${chorusProgression.join('–')} as firm, syncopated block chords.`,
-        gospelVoicings:`Use close gospel voicings over ${chorusProgression.join('–')}; keep common tones between changes and reserve wider 7ths/9ths for sustained moments.`,
-        organFills:'Add short upper-register answers at the ends of vocal lines.',
-        stringsAndPads:'Bring in a warm pad during pre-chorus and sustain through the chorus.',
-        passingChords:'Use 2m7–5sus4–5 to return to 1; approach 6m7 with 5/7 when suitable.'
+        pianoChords:`Verse: play ${verseProgression.join('–')} as broken 1–3–5 triads; chorus: use compact 1–3–5 or 3–5–1 inversions for ${chorusProgression.join('–')}.`,
+        gospelVoicings:isMakossa?'Use bright close-position 1–3–5–6 or 3–5–6–1 voicings; accent offbeats and leave space for the lead vocal.':isPraise?'Use strong 1–3–5 triads, then add 6ths or 7ths on sustained chorus chords; keep chord attacks rhythmic and together.':'Use soft 1–3–5–7 or 3–5–7–2 voicings; resolve extensions smoothly and keep the verse sparse.',
+        organFills:isMakossa?'Use short syncopated upper-register answers between vocal phrases; avoid filling over every lyric.':isPraise?'Use bright two-beat responses and brief pentatonic runs at the ends of chorus lines.':'Use slow swells and short 2–3–5 solfa answers after the lead vocal.',
+        stringsAndPads:'Hold pad chords through pre-chorus and chorus; change with the harmony and reduce volume under the lead vocal.',
+        passingChords:'Approach 1 with 2m7–5sus4–5; use 5/7 into 6m only when the melody supports the leading tone. Resolve every passing chord on the next strong beat.'
       }
     },
     band: {
       bass:{movement:`Anchor the roots of ${chorusProgression.join('–')}; use fifths and scale-wise approach notes into each change.`,rhythmicPattern:isMakossa?'Use a rolling two-bar ostinato with syncopated pickups; lock the kick and leave space for the lead.':isPraise?'Drive the tonic and dominant with anticipations into each chorus chord; lock tightly with kick and conga.':'Use sustained roots in the verse, then add measured passing notes into each chorus change.',nnsLine:`| ${chorusProgression.join('  ')} |`},
       guitar:{styleTechnique:isMakossa?'Bright, clean Makossa guitar: interlocking arpeggiated motifs, clipped offbeat chords, and short answering licks.':isPraise?'Energetic African praise guitar: tight offbeat chops, repeated rhythmic cells, and short pentatonic fills.':'Clean worship guitar: open chord voicings, volume swells, and restrained melodic responses.',rhythmChords:'Play light chord stabs on offbeats; avoid competing with the keyboard.',leadFills:`Answer the singer with short ${seed.style} pentatonic phrases; target chord tones from ${chorusProgression.join('–')}.`},
-      drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter}. ${grooveDescription}`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar:16,patternSteps:{kick:[0,8],snare:[4,12],hiHat:[0,2,4,6,8,10,12,14],conga:[0,6,10]}},
+      drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter}. ${grooveDescription}`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar,patternSteps:drumPattern},
       choir:{satbBalance:'Begin in unison, then open into four-part harmony on the chorus.',chordToneAssignments:`Soprano sings the fifth above each chord root; alto sings the diatonic third; tenor supports the root in middle register; bass anchors the root one octave lower. Chord sequence: ${chorusProgression.join('–')}.`,callAndResponse:`Lead: "${special?.chorus[0] ?? seed.en}!" Choir: "${special?.chorus[1] ?? seed.ha}!"`,choirEnding:`Repeat “${special?.chorus[0] ?? seed.en}” twice; move together through ${endingProgression.join('–')}, sustain 1, and release all four parts together.`}
     }
   };
