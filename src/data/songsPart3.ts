@@ -1046,9 +1046,23 @@ function makeSong(seed: SongSeed): SongArrangement {
   const title = special?.title ?? seed.en;
   const haTitle = special?.ha ?? seed.ha;
   const section = (label:string, chords:string[], note:string) => ({
-    label, bars: [`| ${chords.slice(0,4).join('  ')} |`, `| ${chords.slice(4,8).join('  ')} |`],
-    playbackChords: chords, harmonicNote: note
+    label,
+    bars: Array.from({length:Math.ceil(chords.length/4)},(_,i)=>`| ${chords.slice(i*4,(i+1)*4).join('  ')} |`),
+    playbackChords: chords,
+    harmonicNote: note
   });
+  const introProgression = [p[0], p[0], p[2] ?? p[1], p[3] ?? p[1]];
+  const verseProgression = [...p];
+  const chorusProgression = [p[0], p[2] ?? p[1], p[1], p[3] ?? p[0]];
+  const instrumentalProgression = [p[0], p[2] ?? p[1], p[3] ?? p[0], p[1]];
+  const endingProgression = [p[2] ?? p[0], p[3] ?? p[0], '1', '1'];
+  const isMakossa = seed.style === 'Ethiopian Makossa' || seed.style === 'Ethiopian Gospel Worship';
+  const isPraise = seed.style === 'Nigerian Praise' || seed.style === 'Nigerian Afro Gospel' || seed.style === 'African Highlife Gospel';
+  const grooveDescription = isMakossa
+    ? 'Ethiopian Makossa pocket: syncopated bass ostinato, bright offbeat guitar, rolling hand percussion, and spacious choir responses.'
+    : isPraise
+      ? 'Nigerian praise pocket: driving kick, lively shaker/conga, syncopated guitar chops, and energetic call-and-response.'
+      : 'Contemporary worship pocket: spacious pads, restrained verse dynamics, supportive bass, and a gradual full-band lift.';
   return {
     id: seed.id, slug: title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
     title, artistOrTradition: 'Original G-Creative / G-Best Sound Songbook',
@@ -1074,13 +1088,13 @@ function makeSong(seed: SongSeed): SongArrangement {
       ]
     },
     sections: {
-      intro: section('Intro (8 Bars)', p, 'Start with a light keyboard motif; introduce bass and percussion gradually.'),
-      verse: section('Verse (8 Bars)', p, 'Keep the accompaniment sparse so the Hausa-English lyric remains clear.'),
-      preChorus: section('Pre-Chorus (4 Bars)', special?.preProgression ?? ['4maj7','5/4','3m7','6m7','2m7','1/3','4','5sus4'], 'Increase dynamics and build anticipation into the chorus.'),
-      chorus: section('Chorus (8 Bars)', p, 'Full band and choir enter; emphasize the hook and a strong tonic resolution.'),
-      bridge: section('Bridge (8 Bars)', special?.bridgeProgression ?? ['4maj7','5','6m9','5/7','4maj7','2m7','5sus4','5'], 'Use call-and-response; repeat and build with the choir.'),
-      instrumental: section('Instrumental (8 Bars)', p, 'Use pentatonic keyboard, guitar and brass fills between vocal phrases.'),
-      ending: section('Ending (4 Bars)', ['4maj7','1/3','2m7','5sus4','1add9','1add9','1add9','1add9'], 'Hold the final tonic and let the choir resolve together.')
+      intro: section('Intro (4 Chords)', introProgression, 'Establish the tonal centre with a short motif; add the groove in the second pass.'),
+      verse: section('Verse (4 Chords)', verseProgression, 'Keep the texture light; let the lead vocal sit clearly above the rhythm section.'),
+      preChorus: section('Pre-Chorus (8 Chords)', special?.preProgression ?? ['4','5','3m','6m','2m','1','4','5'], 'Increase dynamics and harmonic movement to build anticipation into the chorus.'),
+      chorus: section('Chorus (4 Chords)', chorusProgression, 'Full band and choir enter; use a strong hook and resolve clearly to the tonic.'),
+      bridge: section('Bridge (8 Chords)', special?.bridgeProgression ?? ['4','5','6m','5','4','2m','5','5'], 'Use lead-and-choir call-and-response; repeat and build toward the final chorus.'),
+      instrumental: section('Instrumental (4 Chords)', instrumentalProgression, 'Let keyboard and guitar trade short melodic answers over the progression.'),
+      ending: section('Ending (4 Chords)', endingProgression, 'Reduce the groove, resolve to 1, sustain the final chord, and release together.')
     },
     solfa: {
       meterGuide: `${seed.meter} | Number System referenced to G Major; transpose by moving the tonic.`,
@@ -1107,17 +1121,17 @@ function makeSong(seed: SongSeed): SongArrangement {
         chordInversions:'Use close inversions in the right hand and keep common tones between adjacent chords.'
       },
       rightHand: {
-        pianoChords:'Use broken triads in verses and syncopated full chords in the chorus.',
-        gospelVoicings:'Try 1add9 [2–3–5–1], 4maj7 [3–5–7–1], 6m7 [1–3–5–7] above the chord root.',
+        pianoChords:`Verse: outline ${verseProgression.join('–')} with broken triads; chorus: play ${chorusProgression.join('–')} as firm, syncopated block chords.`,
+        gospelVoicings:`Use close gospel voicings over ${chorusProgression.join('–')}; keep common tones between changes and reserve wider 7ths/9ths for sustained moments.`,
         organFills:'Add short upper-register answers at the ends of vocal lines.',
         stringsAndPads:'Bring in a warm pad during pre-chorus and sustain through the chorus.',
         passingChords:'Use 2m7–5sus4–5 to return to 1; approach 6m7 with 5/7 when suitable.'
       }
     },
     band: {
-      bass:{movement:'Anchor each chord root, then use fifths and scale-wise passing notes.',rhythmicPattern:'Lock with kick; use syncopated pickups before chorus changes.',nnsLine:'| 1  5  1  5 | 6  3  4  5 |'},
-      guitar:{styleTechnique:'Clean African gospel rhythm guitar with muted offbeat chops and melodic fills.',rhythmChords:'Play light chord stabs on offbeats; avoid competing with the keyboard.',leadFills:'Answer the singer with major-pentatonic phrases and short thirds.'},
-      drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter} ${seed.style} groove.`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar:16,patternSteps:{kick:[0,8],snare:[4,12],hiHat:[0,2,4,6,8,10,12,14],conga:[0,6,10]}},
+      bass:{movement:`Anchor the roots of ${chorusProgression.join('–')}; use fifths and scale-wise approach notes into each change.`,rhythmicPattern:isMakossa?'Use a rolling two-bar ostinato with syncopated pickups; lock the kick and leave space for the lead.':isPraise?'Drive the tonic and dominant with anticipations into each chorus chord; lock tightly with kick and conga.':'Use sustained roots in the verse, then add measured passing notes into each chorus change.',nnsLine:`| ${chorusProgression.join('  ')} |`},
+      guitar:{styleTechnique:isMakossa?'Bright, clean Makossa guitar: interlocking arpeggiated motifs, clipped offbeat chords, and short answering licks.':isPraise?'Energetic African praise guitar: tight offbeat chops, repeated rhythmic cells, and short pentatonic fills.':'Clean worship guitar: open chord voicings, volume swells, and restrained melodic responses.',rhythmChords:'Play light chord stabs on offbeats; avoid competing with the keyboard.',leadFills:`Answer the singer with short ${seed.style} pentatonic phrases; target chord tones from ${chorusProgression.join('–')}.`},
+      drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter}. ${grooveDescription}`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar:16,patternSteps:{kick:[0,8],snare:[4,12],hiHat:[0,2,4,6,8,10,12,14],conga:[0,6,10]}},
       choir:{satbBalance:'Begin in unison, then open into four-part harmony on the chorus.',chordToneAssignments:'Soprano carries the melody; alto takes the third; tenor supports fifths and sevenths; bass anchors roots.',callAndResponse:`Lead: "${seed.en}!" Choir: "${seed.ha}!"`,choirEnding:'Repeat the final hook twice, sustain the tonic, and release together.'}
     }
   };
