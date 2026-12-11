@@ -43,7 +43,7 @@ jobs:
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install JavaScript dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Type-check application
         run: npm run lint
