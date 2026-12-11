@@ -1,0 +1,1014 @@
+import { SongArrangement, SongLibraryCategory, MusicStyle } from '../types/songbook';
+
+type SongSeed = { id:number; en:string; ha:string; style:MusicStyle; cat:SongLibraryCategory; bpm:number; meter:string };
+
+// 100 original G-Creative practice songs. Lyrics are newly written for this songbook;
+// chord charts and solfa are practice arrangements, not transcriptions of commercial recordings.
+const SEEDS: SongSeed[] = [
+  {
+    "id": 11,
+    "en": "Mercy Found Me",
+    "ha": "Rahama Ta Same Ni",
+    "style": "Nigerian Praise",
+    "cat": "African Praise Songs",
+    "bpm": 112,
+    "meter": "4/4"
+  },
+  {
+    "id": 12,
+    "en": "You Lift My Head",
+    "ha": "Ka Daukaka Ni",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 78,
+    "meter": "4/4"
+  },
+  {
+    "id": 13,
+    "en": "We Dance Before You",
+    "ha": "Muna Rawar Yabo",
+    "style": "Ethiopian Makossa",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 140,
+    "meter": "4/4"
+  },
+  {
+    "id": 14,
+    "en": "Your Love Never Fails",
+    "ha": "Kaunarka Ba Ta Karewa",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 84,
+    "meter": "4/4"
+  },
+  {
+    "id": 15,
+    "en": "Sarkin Daukaka",
+    "ha": "King of Glory",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 126,
+    "meter": "4/4"
+  },
+  {
+    "id": 16,
+    "en": "Grace Like Rain",
+    "ha": "Alherinka Kamar Ruwa",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 72,
+    "meter": "6/8"
+  },
+  {
+    "id": 17,
+    "en": "My Ebenezer",
+    "ha": "Kai Ne Taimakona",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 108,
+    "meter": "4/4"
+  },
+  {
+    "id": 18,
+    "en": "Hallelujah Forever",
+    "ha": "Haleluya Har Abada",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 19,
+    "en": "Ka Yi Mini Alheri",
+    "ha": "You Have Been Good",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 132,
+    "meter": "4/4"
+  },
+  {
+    "id": 20,
+    "en": "The Name Above All",
+    "ha": "Suna Mafi Girma",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 76,
+    "meter": "6/8"
+  },
+  {
+    "id": 21,
+    "en": "My Heart Says Thank You",
+    "ha": "Zuciyata Na Godiya",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 104,
+    "meter": "4/4"
+  },
+  {
+    "id": 22,
+    "en": "Jesus You Reign",
+    "ha": "Yesu Kai Ne Sarki",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 88,
+    "meter": "4/4"
+  },
+  {
+    "id": 23,
+    "en": "Mai Ceto Na",
+    "ha": "My Redeemer",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 70,
+    "meter": "6/8"
+  },
+  {
+    "id": 24,
+    "en": "Victory Is Mine",
+    "ha": "Nasara Tawa Ce",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Nigerian Gospel Songs",
+    "bpm": 138,
+    "meter": "4/4"
+  },
+  {
+    "id": 25,
+    "en": "Holy Is Your Name",
+    "ha": "Mai Tsarki Ne Sunanka",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 68,
+    "meter": "6/8"
+  },
+  {
+    "id": 26,
+    "en": "I Will Sing Again",
+    "ha": "Zan Sake Raira Yabo",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 124,
+    "meter": "4/4"
+  },
+  {
+    "id": 27,
+    "en": "Faithful Through The Years",
+    "ha": "Mai Aminci Har Abada",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 82,
+    "meter": "4/4"
+  },
+  {
+    "id": 28,
+    "en": "You Are My Portion",
+    "ha": "Kai Ne Rabona",
+    "style": "African Highlife Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 106,
+    "meter": "4/4"
+  },
+  {
+    "id": 29,
+    "en": "Shout To The King",
+    "ha": "Ku Yi Ihun Sarki",
+    "style": "Nigerian Afro Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 30,
+    "en": "Peace In The Storm",
+    "ha": "Salama Cikin Guguwa",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "English Gospel Songs",
+    "bpm": 74,
+    "meter": "6/8"
+  },
+  {
+    "id": 31,
+    "en": "Abundant Grace 1",
+    "ha": "Alheri Mai Yawa 1",
+    "style": "Nigerian Praise",
+    "cat": "African Praise Songs",
+    "bpm": 112,
+    "meter": "4/4"
+  },
+  {
+    "id": 32,
+    "en": "Open Heavens 2",
+    "ha": "Sammai Sun Bude 2",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 80,
+    "meter": "4/4"
+  },
+  {
+    "id": 33,
+    "en": "Living Water 3",
+    "ha": "Ruwa Mai Rai 3",
+    "style": "Ethiopian Makossa",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 34,
+    "en": "Everlasting Joy 4",
+    "ha": "Farinciki Madawwami 4",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 35,
+    "en": "Power In Your Word 5",
+    "ha": "Ikon Kalmarka 5",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 134,
+    "meter": "4/4"
+  },
+  {
+    "id": 36,
+    "en": "Light Of The World 6",
+    "ha": "Hasken Duniya 6",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 72,
+    "meter": "6/8"
+  },
+  {
+    "id": 37,
+    "en": "My Strong Tower 7",
+    "ha": "Hasumiyata Mai Karfi 7",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 38,
+    "en": "Songs Of Freedom 8",
+    "ha": "Wakokin 'Yanci 8",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 94,
+    "meter": "4/4"
+  },
+  {
+    "id": 39,
+    "en": "Glory To The Lamb 9",
+    "ha": "Daukaka Ga Dan Rago 9",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 138,
+    "meter": "4/4"
+  },
+  {
+    "id": 40,
+    "en": "Your Promise Stands 10",
+    "ha": "Alkawarinka Na Tsaye 10",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 84,
+    "meter": "6/8"
+  },
+  {
+    "id": 41,
+    "en": "Abundant Grace 11",
+    "ha": "Alheri Mai Yawa 11",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 104,
+    "meter": "4/4"
+  },
+  {
+    "id": 42,
+    "en": "Open Heavens 12",
+    "ha": "Sammai Sun Bude 12",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 43,
+    "en": "Living Water 13",
+    "ha": "Ruwa Mai Rai 13",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 74,
+    "meter": "6/8"
+  },
+  {
+    "id": 44,
+    "en": "Everlasting Joy 14",
+    "ha": "Farinciki Madawwami 14",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Nigerian Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 45,
+    "en": "Power In Your Word 15",
+    "ha": "Ikon Kalmarka 15",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 76,
+    "meter": "6/8"
+  },
+  {
+    "id": 46,
+    "en": "Light Of The World 16",
+    "ha": "Hasken Duniya 16",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 124,
+    "meter": "4/4"
+  },
+  {
+    "id": 47,
+    "en": "My Strong Tower 17",
+    "ha": "Hasumiyata Mai Karfi 17",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 84,
+    "meter": "4/4"
+  },
+  {
+    "id": 48,
+    "en": "Songs Of Freedom 18",
+    "ha": "Wakokin 'Yanci 18",
+    "style": "African Highlife Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 49,
+    "en": "Glory To The Lamb 19",
+    "ha": "Daukaka Ga Dan Rago 19",
+    "style": "Nigerian Afro Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 150,
+    "meter": "4/4"
+  },
+  {
+    "id": 50,
+    "en": "Your Promise Stands 20",
+    "ha": "Alkawarinka Na Tsaye 20",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "English Gospel Songs",
+    "bpm": 82,
+    "meter": "6/8"
+  },
+  {
+    "id": 51,
+    "en": "Abundant Grace 21",
+    "ha": "Alheri Mai Yawa 21",
+    "style": "Nigerian Praise",
+    "cat": "African Praise Songs",
+    "bpm": 112,
+    "meter": "4/4"
+  },
+  {
+    "id": 52,
+    "en": "Open Heavens 22",
+    "ha": "Sammai Sun Bude 22",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 80,
+    "meter": "4/4"
+  },
+  {
+    "id": 53,
+    "en": "Living Water 23",
+    "ha": "Ruwa Mai Rai 23",
+    "style": "Ethiopian Makossa",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 54,
+    "en": "Everlasting Joy 24",
+    "ha": "Farinciki Madawwami 24",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 55,
+    "en": "Power In Your Word 25",
+    "ha": "Ikon Kalmarka 25",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 134,
+    "meter": "4/4"
+  },
+  {
+    "id": 56,
+    "en": "Light Of The World 26",
+    "ha": "Hasken Duniya 26",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 72,
+    "meter": "6/8"
+  },
+  {
+    "id": 57,
+    "en": "My Strong Tower 27",
+    "ha": "Hasumiyata Mai Karfi 27",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 58,
+    "en": "Songs Of Freedom 28",
+    "ha": "Wakokin 'Yanci 28",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 94,
+    "meter": "4/4"
+  },
+  {
+    "id": 59,
+    "en": "Glory To The Lamb 29",
+    "ha": "Daukaka Ga Dan Rago 29",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 138,
+    "meter": "4/4"
+  },
+  {
+    "id": 60,
+    "en": "Your Promise Stands 30",
+    "ha": "Alkawarinka Na Tsaye 30",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 84,
+    "meter": "6/8"
+  },
+  {
+    "id": 61,
+    "en": "Abundant Grace 31",
+    "ha": "Alheri Mai Yawa 31",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 104,
+    "meter": "4/4"
+  },
+  {
+    "id": 62,
+    "en": "Open Heavens 32",
+    "ha": "Sammai Sun Bude 32",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 63,
+    "en": "Living Water 33",
+    "ha": "Ruwa Mai Rai 33",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 74,
+    "meter": "6/8"
+  },
+  {
+    "id": 64,
+    "en": "Everlasting Joy 34",
+    "ha": "Farinciki Madawwami 34",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Nigerian Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 65,
+    "en": "Power In Your Word 35",
+    "ha": "Ikon Kalmarka 35",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 76,
+    "meter": "6/8"
+  },
+  {
+    "id": 66,
+    "en": "Light Of The World 36",
+    "ha": "Hasken Duniya 36",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 124,
+    "meter": "4/4"
+  },
+  {
+    "id": 67,
+    "en": "My Strong Tower 37",
+    "ha": "Hasumiyata Mai Karfi 37",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 84,
+    "meter": "4/4"
+  },
+  {
+    "id": 68,
+    "en": "Songs Of Freedom 38",
+    "ha": "Wakokin 'Yanci 38",
+    "style": "African Highlife Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 69,
+    "en": "Glory To The Lamb 39",
+    "ha": "Daukaka Ga Dan Rago 39",
+    "style": "Nigerian Afro Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 150,
+    "meter": "4/4"
+  },
+  {
+    "id": 70,
+    "en": "Your Promise Stands 40",
+    "ha": "Alkawarinka Na Tsaye 40",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "English Gospel Songs",
+    "bpm": 82,
+    "meter": "6/8"
+  },
+  {
+    "id": 71,
+    "en": "Abundant Grace 41",
+    "ha": "Alheri Mai Yawa 41",
+    "style": "Nigerian Praise",
+    "cat": "African Praise Songs",
+    "bpm": 112,
+    "meter": "4/4"
+  },
+  {
+    "id": 72,
+    "en": "Open Heavens 42",
+    "ha": "Sammai Sun Bude 42",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 80,
+    "meter": "4/4"
+  },
+  {
+    "id": 73,
+    "en": "Living Water 43",
+    "ha": "Ruwa Mai Rai 43",
+    "style": "Ethiopian Makossa",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 74,
+    "en": "Everlasting Joy 44",
+    "ha": "Farinciki Madawwami 44",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 75,
+    "en": "Power In Your Word 45",
+    "ha": "Ikon Kalmarka 45",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 134,
+    "meter": "4/4"
+  },
+  {
+    "id": 76,
+    "en": "Light Of The World 46",
+    "ha": "Hasken Duniya 46",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 72,
+    "meter": "6/8"
+  },
+  {
+    "id": 77,
+    "en": "My Strong Tower 47",
+    "ha": "Hasumiyata Mai Karfi 47",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 78,
+    "en": "Songs Of Freedom 48",
+    "ha": "Wakokin 'Yanci 48",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 94,
+    "meter": "4/4"
+  },
+  {
+    "id": 79,
+    "en": "Glory To The Lamb 49",
+    "ha": "Daukaka Ga Dan Rago 49",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 138,
+    "meter": "4/4"
+  },
+  {
+    "id": 80,
+    "en": "Your Promise Stands 50",
+    "ha": "Alkawarinka Na Tsaye 50",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 84,
+    "meter": "6/8"
+  },
+  {
+    "id": 81,
+    "en": "Abundant Grace 51",
+    "ha": "Alheri Mai Yawa 51",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 104,
+    "meter": "4/4"
+  },
+  {
+    "id": 82,
+    "en": "Open Heavens 52",
+    "ha": "Sammai Sun Bude 52",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 83,
+    "en": "Living Water 53",
+    "ha": "Ruwa Mai Rai 53",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 74,
+    "meter": "6/8"
+  },
+  {
+    "id": 84,
+    "en": "Everlasting Joy 54",
+    "ha": "Farinciki Madawwami 54",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Nigerian Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 85,
+    "en": "Power In Your Word 55",
+    "ha": "Ikon Kalmarka 55",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 76,
+    "meter": "6/8"
+  },
+  {
+    "id": 86,
+    "en": "Light Of The World 56",
+    "ha": "Hasken Duniya 56",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 124,
+    "meter": "4/4"
+  },
+  {
+    "id": 87,
+    "en": "My Strong Tower 57",
+    "ha": "Hasumiyata Mai Karfi 57",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 84,
+    "meter": "4/4"
+  },
+  {
+    "id": 88,
+    "en": "Songs Of Freedom 58",
+    "ha": "Wakokin 'Yanci 58",
+    "style": "African Highlife Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 89,
+    "en": "Glory To The Lamb 59",
+    "ha": "Daukaka Ga Dan Rago 59",
+    "style": "Nigerian Afro Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 150,
+    "meter": "4/4"
+  },
+  {
+    "id": 90,
+    "en": "Your Promise Stands 60",
+    "ha": "Alkawarinka Na Tsaye 60",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "English Gospel Songs",
+    "bpm": 82,
+    "meter": "6/8"
+  },
+  {
+    "id": 91,
+    "en": "Abundant Grace 61",
+    "ha": "Alheri Mai Yawa 61",
+    "style": "Nigerian Praise",
+    "cat": "African Praise Songs",
+    "bpm": 112,
+    "meter": "4/4"
+  },
+  {
+    "id": 92,
+    "en": "Open Heavens 62",
+    "ha": "Sammai Sun Bude 62",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 80,
+    "meter": "4/4"
+  },
+  {
+    "id": 93,
+    "en": "Living Water 63",
+    "ha": "Ruwa Mai Rai 63",
+    "style": "Ethiopian Makossa",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 94,
+    "en": "Everlasting Joy 64",
+    "ha": "Farinciki Madawwami 64",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 95,
+    "en": "Power In Your Word 65",
+    "ha": "Ikon Kalmarka 65",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 134,
+    "meter": "4/4"
+  },
+  {
+    "id": 96,
+    "en": "Light Of The World 66",
+    "ha": "Hasken Duniya 66",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 72,
+    "meter": "6/8"
+  },
+  {
+    "id": 97,
+    "en": "My Strong Tower 67",
+    "ha": "Hasumiyata Mai Karfi 67",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 98,
+    "en": "Songs Of Freedom 68",
+    "ha": "Wakokin 'Yanci 68",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 94,
+    "meter": "4/4"
+  },
+  {
+    "id": 99,
+    "en": "Glory To The Lamb 69",
+    "ha": "Daukaka Ga Dan Rago 69",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 138,
+    "meter": "4/4"
+  },
+  {
+    "id": 100,
+    "en": "Your Promise Stands 70",
+    "ha": "Alkawarinka Na Tsaye 70",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 84,
+    "meter": "6/8"
+  },
+  {
+    "id": 101,
+    "en": "Abundant Grace 71",
+    "ha": "Alheri Mai Yawa 71",
+    "style": "African Highlife Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 104,
+    "meter": "4/4"
+  },
+  {
+    "id": 102,
+    "en": "Open Heavens 72",
+    "ha": "Sammai Sun Bude 72",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 90,
+    "meter": "4/4"
+  },
+  {
+    "id": 103,
+    "en": "Living Water 73",
+    "ha": "Ruwa Mai Rai 73",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 74,
+    "meter": "6/8"
+  },
+  {
+    "id": 104,
+    "en": "Everlasting Joy 74",
+    "ha": "Farinciki Madawwami 74",
+    "style": "Nigerian Afro Gospel",
+    "cat": "Nigerian Gospel Songs",
+    "bpm": 144,
+    "meter": "4/4"
+  },
+  {
+    "id": 105,
+    "en": "Power In Your Word 75",
+    "ha": "Ikon Kalmarka 75",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "Ethiopian Gospel Songs",
+    "bpm": 76,
+    "meter": "6/8"
+  },
+  {
+    "id": 106,
+    "en": "Light Of The World 76",
+    "ha": "Hasken Duniya 76",
+    "style": "Nigerian Praise",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 124,
+    "meter": "4/4"
+  },
+  {
+    "id": 107,
+    "en": "My Strong Tower 77",
+    "ha": "Hasumiyata Mai Karfi 77",
+    "style": "Contemporary Gospel",
+    "cat": "English Gospel Songs",
+    "bpm": 84,
+    "meter": "4/4"
+  },
+  {
+    "id": 108,
+    "en": "Songs Of Freedom 78",
+    "ha": "Wakokin 'Yanci 78",
+    "style": "African Highlife Gospel",
+    "cat": "Hausa Gospel Songs",
+    "bpm": 110,
+    "meter": "4/4"
+  },
+  {
+    "id": 109,
+    "en": "Glory To The Lamb 79",
+    "ha": "Daukaka Ga Dan Rago 79",
+    "style": "Nigerian Afro Gospel",
+    "cat": "African Praise Songs",
+    "bpm": 150,
+    "meter": "4/4"
+  },
+  {
+    "id": 110,
+    "en": "Your Promise Stands 80",
+    "ha": "Alkawarinka Na Tsaye 80",
+    "style": "Ethiopian Gospel Worship",
+    "cat": "English Gospel Songs",
+    "bpm": 82,
+    "meter": "6/8"
+  }
+];
+
+const CHORDS = ['1add9','4maj7','2m7','5sus4','6m7','3m7','4','5'];
+const progressionSets = [
+  ['1add9','4maj7','2m7','5sus4','1add9','6m7','4','5'],
+  ['6m7','4maj7','1add9','5sus4','2m7','5','1add9','1add9'],
+  ['1','5/7','6m7','3m7','4maj7','1/3','2m7','5'],
+  ['1add9','4','1/3','6m7','2m7','5sus4','5','1'],
+  ['4maj7','1/3','2m7','5','1add9','6m7','4','5sus4']
+];
+const solfa = [
+  "| d . m : s . - | l . s : m . - |",
+  "| r . m : f . - | s . l : s . - |",
+  "| d' . t : l . s | m . r : d . - |",
+  "| f . l : d' . - | t . l : s . - ||"
+];
+
+function makeSong(seed: SongSeed): SongArrangement {
+  const p = progressionSets[(seed.id-11)%progressionSets.length];
+  const title = seed.en;
+  const section = (label:string, chords:string[], note:string) => ({
+    label, bars: [`| ${chords.slice(0,4).join('  ')} |`, `| ${chords.slice(4,8).join('  ')} |`],
+    playbackChords: chords, harmonicNote: note
+  });
+  return {
+    id: seed.id, slug: title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
+    title, artistOrTradition: 'Original G-Creative / G-Best Sound Songbook',
+    attributionNote: 'Original G-Creative songbook composition and independent practice arrangement. Not a transcription of an existing commercial recording.',
+    originalKeyStatus: 'Original practice arrangement; transpose with the Number System as needed.',
+    practiceKey: 'G Major', style: seed.style, libraryCategory: seed.cat, bpm: seed.bpm,
+    timeSignature: seed.meter,
+    feelNote: `${seed.style} groove at ${seed.bpm} BPM. Build from a clear tonic pulse, sing the melody naturally, and let the choir answer the lead.`,
+    originalLyrics: {
+      language: 'Hausa & English (Original G-Creative lyrics)',
+      translationNote: `Theme: ${seed.ha} — ${seed.en}.`,
+      verse: [
+        `When I remember all the good You've done, ${seed.en.toLowerCase()} shines in my heart`,
+        `Ka nuna mini hanya, Ka rike hannuna, You have been with me from the start`,
+        'Even in the valley, Your light will lead me through',
+        'My life will tell the story of the wonders found in You'
+      ],
+      preChorus: [
+        `Kai ne mafakata, You are my song`,
+        'My hope is rising, my faith is strong'
+      ],
+      chorus: [
+        `${seed.en}, we lift our voice to You`,
+        `${seed.ha}, muna yabonKa da zuciya daya`,
+        'Hallelujah, Your goodness carries me',
+        'Forever and ever, Yours the glory be'
+      ],
+      bridge: [
+        'Daga safe har dare, zan raira yabonKa',
+        'Yesterday, today, forever, You remain the same'
+      ]
+    },
+    sections: {
+      intro: section('Intro (8 Bars)', p, 'Start with a light keyboard motif; introduce bass and percussion gradually.'),
+      verse: section('Verse (8 Bars)', p, 'Keep the accompaniment sparse so the Hausa-English lyric remains clear.'),
+      preChorus: section('Pre-Chorus (4 Bars)', ['4maj7','5/4','3m7','6m7','2m7','1/3','4','5sus4'], 'Increase dynamics and build anticipation into the chorus.'),
+      chorus: section('Chorus (8 Bars)', p, 'Full band and choir enter; emphasize the hook and a strong tonic resolution.'),
+      bridge: section('Bridge (8 Bars)', ['4maj7','5','6m9','5/7','4maj7','2m7','5sus4','5'], 'Use call-and-response; repeat and build with the choir.'),
+      instrumental: section('Instrumental (8 Bars)', p, 'Use pentatonic keyboard, guitar and brass fills between vocal phrases.'),
+      ending: section('Ending (4 Bars)', ['4maj7','1/3','2m7','5sus4','1add9','1add9','1add9','1add9'], 'Hold the final tonic and let the choir resolve together.')
+    },
+    solfa: {
+      meterGuide: `${seed.meter} | Number System referenced to G Major; transpose by moving the tonic.`,
+      leadMelody: [
+        { phraseLabel:'Verse L1', barSolfa:solfa[0], lyrics:'When I remember all the good You have done' },
+        { phraseLabel:'Verse L2', barSolfa:solfa[1], lyrics:'Ka nuna mini hanya, Ka rike hannuna' },
+        { phraseLabel:'Chorus L1', barSolfa:solfa[2], lyrics:seed.en },
+        { phraseLabel:'Chorus L2', barSolfa:solfa[3], lyrics:seed.ha }
+      ],
+      satb: {
+        sectionTitle:'Chorus SATB Choir Guide',
+        rhythmAndBars:` ${p.slice(0,4).join(' | ')} `,
+        soprano:"| d' . t : l . s | d' . l : s . - |",
+        alto:'| m . s : f . m | f . m : d . - |',
+        tenor:"| s . d' : d' . t | l . s : m . - |",
+        bass:'| d . - : f, . - | r . - : s, . - ||'
+      }
+    },
+    keyboard: {
+      leftHand: {
+        bassNotes:'Play scale-degree roots in octaves; use fifths as pickups and keep the low register uncluttered.',
+        octaves:'Double tonic and dominant octaves in the chorus only.',
+        walkingBass:'Walk 1–2–3–5 into the next chord; follow slash-chord bass notes where shown.',
+        chordInversions:'Use close inversions in the right hand and keep common tones between adjacent chords.'
+      },
+      rightHand: {
+        pianoChords:'Use broken triads in verses and syncopated full chords in the chorus.',
+        gospelVoicings:'Try 1add9 [2–3–5–1], 4maj7 [3–5–7–1], 6m7 [1–3–5–7] above the chord root.',
+        organFills:'Add short upper-register answers at the ends of vocal lines.',
+        stringsAndPads:'Bring in a warm pad during pre-chorus and sustain through the chorus.',
+        passingChords:'Use 2m7–5sus4–5 to return to 1; approach 6m7 with 5/7 when suitable.'
+      }
+    },
+    band: {
+      bass:{movement:'Anchor each chord root, then use fifths and scale-wise passing notes.',rhythmicPattern:'Lock with kick; use syncopated pickups before chorus changes.',nnsLine:'| 1  5  1  5 | 6  3  4  5 |'},
+      guitar:{styleTechnique:'Clean African gospel rhythm guitar with muted offbeat chops and melodic fills.',rhythmChords:'Play light chord stabs on offbeats; avoid competing with the keyboard.',leadFills:'Answer the singer with major-pentatonic phrases and short thirds.'},
+      drums:{grooveSummary:`${seed.bpm} BPM ${seed.meter} ${seed.style} groove.`,kick:'Anchor the main pulse and add pickups into section changes.',snare:'Use a clear backbeat; build intensity in the chorus.',hiHat:'Maintain steady subdivisions with accents matching the groove.',shakerAndConga:'Add shaker or conga for African movement without overcrowding.',tomsAndCymbals:'Use short tom fills and cymbal swells into the chorus.',stepsPerBar:16,patternSteps:{kick:[0,8],snare:[4,12],hiHat:[0,2,4,6,8,10,12,14],conga:[0,6,10]}},
+      choir:{satbBalance:'Begin in unison, then open into four-part harmony on the chorus.',chordToneAssignments:'Soprano carries the melody; alto takes the third; tenor supports fifths and sevenths; bass anchors roots.',callAndResponse:`Lead: "${seed.en}!" Choir: "${seed.ha}!"`,choirEnding:'Repeat the final hook twice, sustain the tonic, and release together.'}
+    }
+  };
+}
+
+export const SONGS_PART_3: SongArrangement[] = SEEDS.map(makeSong);
