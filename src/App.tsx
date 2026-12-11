@@ -244,7 +244,7 @@ export default function App() {
     setActiveView('songs');
     if (songKey.startsWith('builtin-')) {
       const id = Number(songKey.replace('builtin-', ''));
-      if (id >= 1 && id <= 10) handleSelectBuiltInSong(id);
+      if (id >= 1 && id <= 110) handleSelectBuiltInSong(id);
     } else if (songKey.startsWith('cms-')) {
       handleSelectCmsSong(songKey.replace('cms-', ''));
     }
