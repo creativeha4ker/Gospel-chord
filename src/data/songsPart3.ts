@@ -922,9 +922,26 @@ const solfa = [
   "| f . l : d' . - | t . l : s . - ||"
 ];
 
+
+type SpecialSong = { title:string; ha:string; progression:string[]; verse:string[]; pre:string[]; chorus:string[]; bridge:string[]; solfa:string[] };
+const SPECIAL_SONGS: Record<number, SpecialSong> = {
+  31:{title:'Your Mercy Found Me',ha:'RahamarKa Ta Same Ni',progression:['1','5/7','6m7','4','1/3','2m7','5sus4','5'],verse:['I wandered far, yet You called my name','You turned my night into morning flame','Na yi nisa, amma Ka neme ni','Your mercy brought my heart to peace'],pre:['When my strength was almost gone','Your faithful love kept leading on'],chorus:['Your mercy found me, I am not alone','RahamarKa ta dawo da ni gida','I will sing Your praise before Your throne',' Yesu, Kai ne hasken raina'],bridge:['From the valley to the mountain high','Zan bi Ka Yesu, har abada','Your grace will be my song forevermore','You are the One that I adore'],solfa:["| d . r : m . s | l . s : m . r |","| f . m : r . d | r . m : s . - |","| s . l : d' . t | l . s : m . r |","| d . m : f . m | r . d : d . - ||"]},
+  32:{title:'Heaven Open Over Us',ha:'Sammai Sun Bude A Kanmu',progression:['4maj7','5','3m7','6m7','2m7','5sus4','1','1'],verse:['At Your word the doors of hope swing wide','Your living river flows like morning tide','Ka bude sama, Ka zubo albarka','Your presence is the joy within our hearts'],pre:['We lift our eyes, we lift our hands','Your kingdom comes across this land'],chorus:['Heaven open over us today','Sammai sun bude, Ka saukar da rahama','Let every nation hear us say','Jesus, You reign forever'],bridge:['Rain down Your peace on every home','Ka cika mu da RuhunKa Mai Tsarki','Let every heart become Your own','We are Your people, Lord'],solfa:["| m . f : s . l | s . m : r . d |","| r . m : f . s | l . s : - . - |","| d' . d' : t . l | s . l : d' . - |","| f . m : r . d | r . m : d . - ||"]},
+  33:{title:'River of Living Praise',ha:'Kogin Yabon Rai',progression:['6m7','4','1/3','5','6m7','2m7','5','1'],verse:['Like a river, Your love is flowing','In the dry places new life is growing','Kamar kogi, alherinKa na gudana','You make the barren places blossom'],pre:['Let the thirsty come and drink','At Your promise we will sing'],chorus:['River of living praise, flow in me','Kogin yabo, ka cika zuciyata','Jesus, Your life has set me free','I will praise You eternally'],bridge:['Flow through my home, flow through this land','Ka warkar da mu da ikonKa','We are alive in Your mighty hand','Your living water never ends'],solfa:["| l . d' : t . l | s . m : r . d |","| d . r : m . s | l . s : - . - |","| m . s : l . d' | t . l : s . m |","| f . m : r . d | l, . d : d . - ||"]},
+  34:{title:'Joy Has a New Name',ha:'Farinciki Ya Samu Suna',progression:['1add9','3m7','4maj7','1/3','2m7','5','1','6m7'],verse:['You turned my mourning into dancing','You filled my days with songs of gladness','Ka sauya makoki zuwa rawa','Your joy has made my spirit stronger'],pre:['No more chains can hold me down','Your joy is rising all around'],chorus:['Joy has a new name, Jesus','Farinciki na yana cikin Yesu','Every breath will praise Your goodness','You have made my heart rejoice'],bridge:['I will dance before Your throne','Zan yi rawa saboda alherinKa','All my praise is Yours alone','My joy is found in You'],solfa:["| d . m : s . m | f . l : s . d' |","| r . m : f . s | l . s : m . - |","| d' . t : l . s | m . f : s . - |","| l . s : f . m | r . d : d . - ||"]},
+  35:{title:'Your Word Is My Strength',ha:'Kalmarka Ita Ce Karfina',progression:['1','4/1','1/3','6m7','2m7','5','1','5'],verse:['When storms arise, Your word will guide me','A lamp of truth will walk beside me','Idan hadari ya taso, Kalmarka jagora ce','Your promise gives me strength to stand'],pre:['I will not fear, I will believe','Your word is life that I receive'],chorus:['Your word is my strength, my song','Kalmarka ce karfina kullum','You hold me steady all day long','In Your truth I will stand strong'],bridge:['Speak again, let faith arise','Ka bude idona in gane gaskiya','Your living word will never die','I trust Your voice above the storm'],solfa:["| d . d : r . m | s . m : r . d |","| f . f : m . r | d . r : m . - |","| s . l : s . m | f . m : r . d |","| d' . l : s . f | m . r : d . - ||"]},
+  36:{title:'Light Along My Path',ha:'Hasken Hanyata',progression:['1','4maj7','2m7','5sus4','6m7','4','1/3','5'],verse:['Your light is shining where I go','You guide my steps through rain and snow','HaskenKa ne ke haskaka hanyata','Your hand will never let me go'],pre:['I will follow where You lead','You are everything I need'],chorus:['Light along my path, shine on','HaskenKa Yesu, jagora ta','Till the night and fear are gone','I will walk with You, my Lord'],bridge:['Lead me by Your holy word','Ka shiryar da ni cikin gaskiya','Let Your quiet voice be heard','I will trust You every day'],solfa:["| d . r : m . f | s . l : s . m |","| r . m : f . s | l . s : - . - |","| d' . t : l . s | f . m : r . d |","| s . f : m . r | d . r : d . - ||"]},
+  37:{title:'My Refuge and Defender',ha:'Mafakata Mai Kare Ni',progression:['4','1/3','2m7','5','1','5/7','6m7','4'],verse:['When trouble comes, I will not run','You are my shelter, mighty One','A lokacin tsoro, Kai ne mafakata','Under Your wings I am secure'],pre:['You go before me in the fight','Your presence is my shield and light'],chorus:['My refuge and defender, Lord','Mafakata, Mai cetona','I rest beneath Your faithful word','You are my strength forevermore'],bridge:['No weapon can undo Your plan','Ka tsare ni da ikonKa','I stand secure within Your hand','My life is safe in You'],solfa:["| f . m : r . d | s, . d : m . r |","| d . r : m . f | s . m : - . - |","| s . s : l . d' | t . l : s . m |","| f . m : r . d | r . d : d . - ||"]},
+  38:{title:'Songs of Freedom',ha:'Wakokin Yanci',progression:['6m7','2m7','5','1','4','1/3','2m7','5'],verse:['You broke the fear that held me bound','A brand new song is now my sound','Ka karya kangin da ya daure ni','In Christ my freedom I have found'],pre:['The old has gone, the new has come','Your victory has made me strong'],chorus:['We sing the songs of freedom now','Muna raira wakokin yanci','Jesus has shown us when and how','To live in grace and liberty'],bridge:['Chains are falling, hope is rising','Yabo zai cika ko ina','Every nation, join the singing','Christ has won the victory'],solfa:["| l . s : m . r | d . r : m . - |","| f . m : r . d | r . m : s . - |","| d' . d' : t . l | s . f : m . r |","| l . s : f . m | r . d : d . - ||"]},
+  39:{title:'Glory to the Lamb',ha:'Daukaka Ga Dan Rago',progression:['1','5/7','6m7','4','2m7','5','1','1'],verse:['Worthy is the Lamb who gave His life','You brought us peace and ended strife','Dan Rago Mai Tsarki, mun gode','Your precious blood has made us whole'],pre:['All creation lifts its voice','In Your salvation we rejoice'],chorus:['Glory to the Lamb upon the throne','Daukaka ga Dan Rago har abada','Every tribe and tongue will make You known','Jesus, You alone are holy'],bridge:['Holy, holy, we adore You','Mai Tsarki, muna sujada','Power and honor belong to You','Forever reign, our risen King'],solfa:["| d . m : s . l | d' . t : l . s |","| f . m : r . d | r . m : s . - |","| s . l : d' . d' | t . l : s . m |","| f . m : r . d | l, . d : d . - ||"]},
+  40:{title:'Your Promise Will Stand',ha:'Alkawarinka Zai Tabbata',progression:['4maj7','1/3','2m7','5','6m7','4','5sus4','1'],verse:['Seasons change but You remain','Your faithful promise still sustains','Lokaci yana wucewa, Kai ba Ka canza ba','Your word is sure through joy and pain'],pre:['I will wait and I will trust','Your every promise is enough'],chorus:['Your promise will stand forever','Alkawarinka ba zai fadi ba','You are faithful, now and ever','My hope is anchored in Your word'],bridge:['Even when I cannot see','Zan dogara da Kalmarka','You are working faithfully','Your promise is my victory'],solfa:["| f . m : r . d | r . m : s . - |","| l . s : f . m | r . d : - . - |","| d' . t : l . s | m . f : s . - |","| f . m : r . d | r . d : d . - ||"]}
+};
+
 function makeSong(seed: SongSeed): SongArrangement {
-  const p = progressionSets[(seed.id-11)%progressionSets.length];
-  const title = seed.en;
+  const special = SPECIAL_SONGS[seed.id];
+  const p = special?.progression ?? progressionSets[(seed.id-11)%progressionSets.length];
+  const title = special?.title ?? seed.en;
+  const haTitle = special?.ha ?? seed.ha;
   const section = (label:string, chords:string[], note:string) => ({
     label, bars: [`| ${chords.slice(0,4).join('  ')} |`, `| ${chords.slice(4,8).join('  ')} |`],
     playbackChords: chords, harmonicNote: note
@@ -939,26 +956,18 @@ function makeSong(seed: SongSeed): SongArrangement {
     feelNote: `${seed.style} groove at ${seed.bpm} BPM. Build from a clear tonic pulse, sing the melody naturally, and let the choir answer the lead.`,
     originalLyrics: {
       language: 'Hausa & English (Original G-Creative lyrics)',
-      translationNote: `Theme: ${seed.ha} — ${seed.en}.`,
+      translationNote: `Theme: ${haTitle} — ${title}.`,
       verse: [
-        `When I remember all the good You've done, ${seed.en.toLowerCase()} shines in my heart`,
-        `Ka nuna mini hanya, Ka rike hannuna, You have been with me from the start`,
-        'Even in the valley, Your light will lead me through',
-        'My life will tell the story of the wonders found in You'
+        ...(special?.verse ?? [`When I remember all the good You've done, ${seed.en.toLowerCase()} shines in my heart`, `Ka nuna mini hanya, Ka rike hannuna, You have been with me from the start`, 'Even in the valley, Your light will lead me through', 'My life will tell the story of the wonders found in You'])
       ],
       preChorus: [
-        `Kai ne mafakata, You are my song`,
-        'My hope is rising, my faith is strong'
+        ...(special?.pre ?? [`Kai ne mafakata, You are my song`, 'My hope is rising, my faith is strong'])
       ],
       chorus: [
-        `${seed.en}, we lift our voice to You`,
-        `${seed.ha}, muna yabonKa da zuciya daya`,
-        'Hallelujah, Your goodness carries me',
-        'Forever and ever, Yours the glory be'
+        ...(special?.chorus ?? [`${seed.en}, we lift our voice to You`, `${seed.ha}, muna yabonKa da zuciya daya`, 'Hallelujah, Your goodness carries me', 'Forever and ever, Yours the glory be'])
       ],
       bridge: [
-        'Daga safe har dare, zan raira yabonKa',
-        'Yesterday, today, forever, You remain the same'
+        ...(special?.bridge ?? ['Daga safe har dare, zan raira yabonKa', 'Yesterday, today, forever, You remain the same'])
       ]
     },
     sections: {
@@ -973,10 +982,10 @@ function makeSong(seed: SongSeed): SongArrangement {
     solfa: {
       meterGuide: `${seed.meter} | Number System referenced to G Major; transpose by moving the tonic.`,
       leadMelody: [
-        { phraseLabel:'Verse L1', barSolfa:solfa[0], lyrics:'When I remember all the good You have done' },
-        { phraseLabel:'Verse L2', barSolfa:solfa[1], lyrics:'Ka nuna mini hanya, Ka rike hannuna' },
-        { phraseLabel:'Chorus L1', barSolfa:solfa[2], lyrics:seed.en },
-        { phraseLabel:'Chorus L2', barSolfa:solfa[3], lyrics:seed.ha }
+        { phraseLabel:'Verse L1', barSolfa:special?.solfa[0] ?? solfa[0], lyrics:'When I remember all the good You have done' },
+        { phraseLabel:'Verse L2', barSolfa:special?.solfa[1] ?? solfa[1], lyrics:'Ka nuna mini hanya, Ka rike hannuna' },
+        { phraseLabel:'Chorus L1', barSolfa:special?.solfa[2] ?? solfa[2], lyrics:seed.en },
+        { phraseLabel:'Chorus L2', barSolfa:special?.solfa[3] ?? solfa[3], lyrics:seed.ha }
       ],
       satb: {
         sectionTitle:'Chorus SATB Choir Guide',
