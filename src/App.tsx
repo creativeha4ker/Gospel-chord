@@ -99,6 +99,7 @@ export default function App() {
   const [activePlaybackId, setActivePlaybackId] = useState<string | null>(null);
   const [activeChordIndex, setActiveChordIndex] = useState<number | null>(null);
   const [lastChordToken, setLastChordToken] = useState<string | null>(null);
+  const [midiConnected, setMidiConnected] = useState(false);
 
   const [songModalOpen, setSongModalOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<CmsSongRecord | null>(null);
@@ -196,6 +197,16 @@ export default function App() {
     gospelAudio.stop();
     setActivePlaybackId(null);
     setActiveChordIndex(null);
+  };
+
+  const handleConnectMidi = async () => {
+    const connected = await gospelAudio.connectMidi();
+    setMidiConnected(connected);
+  };
+
+  const handleDisconnectMidi = () => {
+    gospelAudio.disconnectMidi();
+    setMidiConnected(false);
   };
 
   const handlePlayProgression = (id: string, chords: string[], bpm: number) => {
@@ -839,6 +850,9 @@ export default function App() {
                       onPlaySection={handlePlayProgression}
                       onStopPlayback={handleStopPlayback}
                       onPlaySingleChord={handlePlaySingleChord}
+                      midiConnected={midiConnected}
+                      onConnectMidi={() => void handleConnectMidi()}
+                      onDisconnectMidi={handleDisconnectMidi}
                     />
                   </div>
                 ))
@@ -858,6 +872,9 @@ export default function App() {
                   onPlaySection={handlePlayProgression}
                   onStopPlayback={handleStopPlayback}
                   onPlaySingleChord={handlePlaySingleChord}
+                      midiConnected={midiConnected}
+                      onConnectMidi={() => void handleConnectMidi()}
+                      onDisconnectMidi={handleDisconnectMidi}
                 />
               )}
             </div>
